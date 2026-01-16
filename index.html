@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Tank Battle</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #error-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(100, 0, 0, 0.95);
+      color: white;
+      z-index: 9999;
+      text-align: center;
+      padding-top: 100px;
+      font-family: sans-serif;
+    }
+
+    #error-overlay h1 {
+      color: #ff5555;
+    }
+
+    #error-overlay p {
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    #error-overlay code {
+      background: #333;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="error-overlay">
+    <h1>⚠️ Game Not Running Correctly</h1>
+    <p id="error-msg"></p>
+  </div>
+  <script>
+    function showError(msg) {
+      document.getElementById('error-overlay').style.display = 'block';
+      document.getElementById('error-msg').innerHTML = msg;
+    }
+
+    if (window.location.protocol === 'file:') {
+      showError(`
+                You are trying to open this file directly!<br>
+                Online games <b>cannot</b> run from a file.<br><br>
+                Please run the server:<br>
+                1. Open Terminal<br>
+                2. Run <code>npm install</code><br>
+                3. Run <code>node server.js</code><br>
+                4. Go to <code>http://localhost:3000</code> in your browser.
+            `);
+      throw new Error("File protocol detected");
+    }
+  </script>
+
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+      <h2>Enter the Battle Arena</h2>
+      <p>Sign in to play online with friends!</p>
+      <button id="googleLoginBtn" class="google-btn">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google G"
+          width="20">
+        Sign in with Google
+      </button>
+      <input type="text" id="usernameInput" placeholder="Or enter guest name..."
+        style="margin-top: 10px; padding: 8px; width: 80%;">
+      <br>
+      <button id="guestLoginBtn" style="margin-top: 10px; cursor: pointer;">Play as Guest</button>
+    </div>
+  </div>
+
+  <div class="game-container">
+    <h1>Online Tank Battle</h1>
+    <div class="score-board">
+      <span id="p1-score">Red Team: 0</span>
+      <span class="vs">OPEN ARENA</span>
+      <span id="p2-score">Blue Team: 0</span>
+    </div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <div class="controls-hint">
+      <p>Controls: <b>W A S D</b> to Move | <b>SPACE</b> to Shoot</p>
+    </div>
+    <div id="health-display"
+      style="position: absolute; top: 10px; left: 10px; color: #2ecc71; font-weight: bold; font-family: monospace; font-size: 20px;">
+      HP: 100%
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameOverOverlay"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(100, 0, 0, 0.8); z-index: 2000; justify-content: center; align-items: center; flex-direction: column;">
+    <h1 style="font-size: 50px; color: white; margin-bottom: 20px;">GAME OVER</h1>
+    <h2 id="wastedText" style="color: #e74c3c; margin-top: 0;">WASTED</h2>
+    <p style="font-size: 24px; color: #ddd;">Score: <span id="finalScore">0</span></p>
+    <button id="respawnBtn"
+      style="padding: 15px 30px; font-size: 20px; cursor: pointer; background: #fff; border: none; border-radius: 5px; margin-top: 20px;">RESPAWN</button>
+  </div>
+
+  <!-- Socket.io (CDN for separate frontend hosting) -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    if (typeof io === 'undefined') {
+      const isWrongPort = window.location.port && window.location.port !== '3000';
+      const msg = isWrongPort
+        ? `<b>Wrong Port Detected!</b><br><br>
+           You are running on port <code>${window.location.port}</code>.<br>
+           The game server runs on port <code>3000</code>.<br><br>
+           Please click here to go to the correct URL:<br>
+           <a href="http://localhost:3000" style="color: #4cd137; font-size: 24px; font-weight: bold;">http://localhost:3000</a>`
+        : `<b>Server is NOT running!</b><br><br>
+           Could not connect to the game server.<br>
+           Please go to your VS Code Terminal and run:<br>
+           <code>node server.js</code><br><br>
+           Then refresh this page.`;
+
+      showError(msg);
+    }
+  </script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>
